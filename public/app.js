@@ -46,6 +46,6 @@ async function enter(kind) {
 }
 $('#auth').onsubmit = e => { e.preventDefault(); enter('login'); };
 $('#signup').onclick = () => enter('signup');
-$('#pub').onsubmit = e => { e.preventDefault(); const f = e.target; send(f.elements.namedItem('name').value, f.elements.file.files[0]).then(() => f.reset()).catch(err => msg(err.message)); };
+$('#pub').onsubmit = e => { e.preventDefault(); const f = e.target; send(f.elements.namedItem('name').value.trim().toLowerCase().replace(/\s+/g, '-'), f.elements.file.files[0]).then(() => f.reset()).catch(err => msg(err.message)); };
 $('#out').onclick = () => { token = null; try { localStorage.removeItem('t'); } catch {} show(false); msg(); };
 if (token) load().catch(e => msg(e.message));
