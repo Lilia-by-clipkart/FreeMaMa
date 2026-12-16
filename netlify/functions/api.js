@@ -3,6 +3,8 @@ import { db, get, keys } from '../lib/store.js';
 import { unzip, withIndex, ext, BLOCKED } from '../lib/zip.js';
 
 export const config = { path: '/api/*' };
+// New sign-ups and uploads are closed. Set to false only with written permission from the host.
+const CLOSED = true;
 const MAX_UPLOAD = 4 * 1024 * 1024, PER_HOUR = 30;
 const RESERVED = ['admin','api','login','signup','logout','report','terms','s','www','static','help','support','none'];
 const fail = (m, status = 400) => { throw Object.assign(new Error(m), { status }); };
@@ -78,6 +80,7 @@ async function route(req, context) {
   // Uploaded pages run with a "null" origin, so they are rejected here.
   const origin = req.headers.get('origin');
   if (m !== 'GET' && origin !== url.origin) fail('Not allowed.', 403);
+  if (CLOSED && m === 'POST' && (path === 'signup' || path === 'publish')) fail('New sign-ups and uploads are closed.', 403);
   const body = async () => { try { return await req.json(); } catch { fail('Bad request.'); } };
 
   if (m === 'POST' && (path === 'signup' || path === 'login')) {
