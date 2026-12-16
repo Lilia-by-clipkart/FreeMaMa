@@ -20,7 +20,7 @@ async function load() {
   $('#list').replaceChildren(...sites.map(s => {
     const c = el('div', '', 'card'), url = `${location.origin}/s/${s.name}/`;
     const a = el('a', url); a.href = url; a.target = '_blank';
-    const pick = document.createElement('input'); pick.type = 'file'; pick.accept = '.zip,.html,.htm'; pick.hidden = true;
+    const pick = document.createElement('input'); pick.type = 'file'; pick.hidden = true;
     pick.onchange = () => send(s.name, pick.files[0], true).catch(e => msg(e.message));
     c.append(a, el('p', s.disabled ? 'Disabled by admin' : 'Live'),
       el('button', 'Copy link', 'alt', () => navigator.clipboard.writeText(url).then(() => msg('Copied.'))),

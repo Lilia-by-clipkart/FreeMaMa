@@ -1,9 +1,9 @@
 import { randomBytes, scryptSync, createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { db, get, keys } from '../lib/store.js';
-import { unzip } from '../lib/zip.js';
+import { unzip, withIndex, ext, BLOCKED } from '../lib/zip.js';
 
 export const config = { path: '/api/*' };
-const MAX_UPLOAD = 4 * 1024 * 1024, MAX_SITES = 3;
+const MAX_UPLOAD = 4 * 1024 * 1024, PER_HOUR = 30;
 const RESERVED = ['admin','api','login','signup','logout','report','terms','s','www','static','help','support','none'];
 const fail = (m, status = 400) => { throw Object.assign(new Error(m), { status }); };
 const sha = s => createHash('sha256').update(s).digest('hex');
@@ -40,8 +40,8 @@ async function remove(name, owner) {
 }
 
 async function publish(req, u, ip) {
-  await limit('upload', u.uid, 10);
-  await limit('uploadip', ip, 20);
+  await limit('upload', u.uid, PER_HOUR);
+  await limit('uploadip', ip, PER_HOUR * 2);
   if (+req.headers.get('content-length') > MAX_UPLOAD + 100000) fail('Maximum upload is 4 MB.', 413);
   const form = await req.formData();
   const name = String(form.get('name') || ''), file = form.get('file'), update = form.get('update') === '1';
@@ -50,18 +50,19 @@ async function publish(req, u, ip) {
   if (file.size > MAX_UPLOAD) fail('Maximum upload is 4 MB.', 413);
   const buf = Buffer.from(await file.arrayBuffer());
   let files;
-  if (/\.html?$/i.test(file.name)) files = [{ name: 'index.html', data: buf }];
-  else if (/\.zip$/i.test(file.name)) files = unzip(buf);
-  else fail('Upload a .zip or .html file.');
+  const base = file.name.replace(/^.*[\\/]/, '').replace(/^\.+/, '').slice(-100) || 'file';
+  if (BLOCKED.includes(ext(base))) fail('App or program files are not allowed.');
+  if (/\.zip$/i.test(base)) files = unzip(buf);
+  else if (/\.html?$/i.test(base)) files = [{ name: 'index.html', data: buf }];
+  else files = withIndex([{ name: base, data: buf }]);
 
   const version = randomBytes(6).toString('hex');
   const old = await get('site/' + name);
   if (update) { if (!old || old.owner !== u.uid) fail('Not your site.', 403); if (old.disabled) fail('This site is disabled.', 403); }
   else {
     if (old) fail('This name is taken.', 409);
-    if ((await keys(`owner/${u.uid}/`)).length >= MAX_SITES) fail(`Maximum ${MAX_SITES} sites.`);
   }
-  for (const f of files) await db().set(`file/${name}/${version}/${f.name}`, new Uint8Array(f.data).buffer);
+  for (let i = 0; i < files.length; i += 20) await Promise.all(files.slice(i, i + 20).map(f => db().set(`file/${name}/${version}/${f.name}`, new Uint8Array(f.data).buffer)));
   const rec = { owner: u.uid, version, updated: Date.now(), disabled: false };
   if (update) { await db().setJSON('site/' + name, rec); await wipe(`file/${name}/${old.version}/`); }
   else {
