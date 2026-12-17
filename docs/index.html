@@ -30,7 +30,7 @@ button:active,.btn:active{transform:scale(.94)}
 </style>
 </head>
 <body>
-<header><span class="tag">SAMPLE WEBSITE</span><div class="plate"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hyderabadi_Chicken_Biryani.jpg?width=500" alt="Chicken biryani" onerror="this.replaceWith('🍛')"></div><h1>Spice Dastarkhwan</h1><p>Real desi taste. Hot, fresh, full of flavour.</p><a class="btn" href="#menu">Order now 🔥</a></header>
+<header><span class="tag">SAMPLE WEBSITE</span><div class="plate"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/500px-Hyderabadi_Chicken_Biryani.jpg" alt="Chicken biryani" onerror="this.replaceWith('🍛')"></div><h1>Spice Dastarkhwan</h1><p>Real desi taste. Hot, fresh, full of flavour.</p><a class="btn" href="#menu">Order now 🔥</a></header>
 <section><div class="deal"><b>Family Deal: Rs 1,499</b><br>Chicken Karahi (half), Biryani, 4 Naan and Kheer<br><small>Sample offer</small></div></section>
 <section id="menu"><h2>Our favourites</h2><p>Sample dishes and prices.</p><div id="list"></div></section>
 <section><h2>Your order</h2><p id="order">Nothing added yet.</p><button id="clear">Clear order</button></section>
@@ -48,7 +48,7 @@ function draw(){
   document.getElementById('order').textContent = text || 'Nothing added yet.';
   document.getElementById('wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Assalam o Alaikum, my order: ' + text);
 }
-const photos = {'Chicken Biryani':'Hyderabadi_Chicken_Biryani.jpg','Seekh Kebab (4)':'Seekh_Kebab.JPG','Daal Makhni':'Punjabi_Dal_Makhani.JPG','Kheer':'Kaddu_Kheer.jpg'};
+const photos = {'Chicken Biryani':'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/330px-Hyderabadi_Chicken_Biryani.jpg','Seekh Kebab (4)':'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Seekh_Kebab.JPG/330px-Seekh_Kebab.JPG','Daal Makhni':'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Punjabi_Dal_Makhani.JPG/330px-Punjabi_Dal_Makhani.JPG','Kheer':'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Kaddu_Kheer.jpg/330px-Kaddu_Kheer.jpg'};
 for (const [n,p,icon] of menu){
   const row = document.createElement('div'); row.className = 'item';
   row.innerHTML = `<span>${icon}</span><div><b>${n}</b><br><small>Rs ${p}</small></div>`;
@@ -57,7 +57,7 @@ for (const [n,p,icon] of menu){
   if (photos[n]) {
     const img = new Image(); img.alt = n;
     img.onerror = () => img.replaceWith(icon);
-    img.src = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + photos[n] + '?width=200';
+    img.src = photos[n];
     row.firstChild.replaceChildren(img);
   }
   row.append(b); document.getElementById('list').append(row);
