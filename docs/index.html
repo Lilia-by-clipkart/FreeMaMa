@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample restaurant website</title>
+<meta name="claude:search" content="A sample one-page restaurant website with a fictional name. It shows a menu with prices, a WhatsApp order builder, opening hours and contact placeholders, in a warm dark red and cream style.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&family=Poppins:wght@400;600&display=swap">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#fff8ee;color:#2b1a12;line-height:1.5}
+header{background:#7a1f16;color:#fff;text-align:center;padding:48px 20px}h1{margin:8px 0;font-size:2.1rem}
+.tag{display:inline-block;background:#ffd166;color:#2b1a12;border-radius:20px;padding:2px 12px;font-size:.8rem}
+section{max-width:620px;margin:auto;padding:24px 16px}h2{color:#7a1f16;border-bottom:3px solid #ffd166}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px;margin:8px 0}
+button,.btn{background:#1d7a46;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;text-decoration:none;display:inline-block}
+.item div{flex:1}footer{text-align:center;padding:24px;background:#2b1a12;color:#fff}
+html{scroll-behavior:smooth}body{font-family:Poppins,system-ui,sans-serif;background:#160c08;color:#fff3e0;padding-bottom:80px}
+h1,h2{font-family:'Playfair Display',serif}
+header{background:radial-gradient(circle at 50% 0,#c2410c,#7a1f16 45%,#160c08);padding:56px 20px 40px}
+h1{font-size:2.8rem;line-height:1.1;background:linear-gradient(90deg,#ffd166,#fff,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plate{font-size:6rem;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 16px 24px #000a)}@keyframes float{50%{transform:translateY(-12px) rotate(4deg)}}
+h2{color:#ffd166;border:0;text-align:center;font-size:1.8rem}
+.deal{background:linear-gradient(135deg,#ffd166,#f97316);color:#2b1a12;border-radius:20px;text-align:center;padding:18px}.deal b{font-size:1.4rem}
+.item{background:#2b1a12;border:1px solid #6b3a1f;border-radius:18px}.item span{font-size:2.4rem;background:#48261a;border-radius:50%;width:64px;height:64px;display:grid;place-items:center}
+.item small{color:#ffd166;font-weight:600;font-size:1rem}
+button,.btn{background:linear-gradient(135deg,#22c55e,#15803d);border-radius:30px;padding:11px 20px;font-weight:600;cursor:pointer}
+button:active,.btn:active{transform:scale(.94)}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#000d;padding:12px;text-align:center}.bar .btn{width:min(90%,420px)}
+.item span{overflow:hidden;flex:none}.item img{width:100%;height:100%;object-fit:cover}.plate img{width:220px;height:220px;border-radius:50%;object-fit:cover;border:5px solid #ffd166}.credit{font-size:.75rem;opacity:.8}.credit a{color:#ffd166}
+</style>
+</head>
+<body>
+<header><span class="tag">SAMPLE WEBSITE</span><div class="plate"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hyderabadi_Chicken_Biryani.jpg?width=500" alt="Chicken biryani" onerror="this.replaceWith('🍛')"></div><h1>Spice Dastarkhwan</h1><p>Real desi taste. Hot, fresh, full of flavour.</p><a class="btn" href="#menu">Order now 🔥</a></header>
+<section><div class="deal"><b>Family Deal: Rs 1,499</b><br>Chicken Karahi (half), Biryani, 4 Naan and Kheer<br><small>Sample offer</small></div></section>
+<section id="menu"><h2>Our favourites</h2><p>Sample dishes and prices.</p><div id="list"></div></section>
+<section><h2>Your order</h2><p id="order">Nothing added yet.</p><button id="clear">Clear order</button></section>
+<section><h2>Visit us</h2><p>📍 Your address here<br>🕐 12 pm to 12 am, every day<br>📞 Your phone number here</p></section>
+<div class="bar"><a class="btn" id="wa" href="https://wa.me/" target="_blank" rel="noopener">🟢 Order on WhatsApp</a></div>
+<footer>Sample restaurant. Not a real business.<p class="credit">Sample photos from Wikimedia Commons, cropped: <a href="https://commons.wikimedia.org/wiki/File:Hyderabadi_Chicken_Biryani.jpg">Biryani by Garrett Ziegler</a> (CC BY 2.0), <a href="https://commons.wikimedia.org/wiki/File:Seekh_Kebab.JPG">Kebab by raasiel</a> (CC BY 2.0), <a href="https://commons.wikimedia.org/wiki/File:Punjabi_Dal_Makhani.JPG">Daal by Sanya1492</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Kaddu_Kheer.jpg">Kheer by Nilofar Sayyed</a> (CC BY-SA 4.0).</p></footer>
+<script>
+const WHATSAPP = ''; // client's number, like 92XXXXXXXXXX
+const menu = [['Family Deal',1499,'🎉'],['Chicken Biryani',350,'🍛'],['Chicken Karahi (half)',900,'🥘'],['Seekh Kebab (4)',480,'🍢'],['Daal Makhni',300,'🍲'],['Naan',40,'🫓'],['Kheer',180,'🍮']];
+const cart = {};
+function draw(){
+  const lines = Object.entries(cart).map(([n,q]) => `${q} x ${n}`);
+  const total = menu.reduce((t,[n,p]) => t + (cart[n]||0)*p, 0);
+  const text = lines.length ? lines.join(', ') + ` | Total: Rs ${total}` : '';
+  document.getElementById('order').textContent = text || 'Nothing added yet.';
+  document.getElementById('wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Assalam o Alaikum, my order: ' + text);
+}
+const photos = {'Chicken Biryani':'Hyderabadi_Chicken_Biryani.jpg','Seekh Kebab (4)':'Seekh_Kebab.JPG','Daal Makhni':'Punjabi_Dal_Makhani.JPG','Kheer':'Kaddu_Kheer.jpg'};
+for (const [n,p,icon] of menu){
+  const row = document.createElement('div'); row.className = 'item';
+  row.innerHTML = `<span>${icon}</span><div><b>${n}</b><br><small>Rs ${p}</small></div>`;
+  const b = document.createElement('button'); b.textContent = 'Add';
+  b.onclick = () => { cart[n] = (cart[n]||0) + 1; b.textContent = 'Added ✓'; setTimeout(() => b.textContent = 'Add', 900); draw(); };
+  if (photos[n]) {
+    const img = new Image(); img.alt = n;
+    img.onerror = () => img.replaceWith(icon);
+    img.src = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + photos[n] + '?width=200';
+    row.firstChild.replaceChildren(img);
+  }
+  row.append(b); document.getElementById('list').append(row);
+}
+document.getElementById('clear').onclick = () => { for (const n in cart) delete cart[n]; draw(); };
+draw();
+</script>
+</body>
+</html>
