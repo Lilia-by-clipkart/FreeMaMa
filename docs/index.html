@@ -65,5 +65,51 @@ for (const [n,p,icon] of menu){
 document.getElementById('clear').onclick = () => { for (const n in cart) delete cart[n]; draw(); };
 draw();
 </script>
+<style>
+/* liquid glass bar */
+.bar{background:#ffffff14!important;backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);border-top:1px solid #ffffff33}
+/* squash and stretch */
+button:active,.btn:active{transform:scale(1.08,.86)!important}button,.btn{transition:transform .18s cubic-bezier(.34,1.8,.5,1)}
+/* slow in, slow out */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease-in-out,transform .6s cubic-bezier(.22,1,.36,1)}.reveal.in{opacity:1;transform:none}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 30%}
+.dish{flex:0 0 150px;scroll-snap-align:center;background:#ffffff12;border:1px solid #ffffff30;border-radius:22px;padding:16px 8px;text-align:center;color:inherit;font:inherit;transform:scale(.86);opacity:.6;transition:transform .25s,opacity .25s}
+.dish.mid{transform:scale(1.06);opacity:1}.dish i{font-size:3.6rem;font-style:normal;display:block}
+.fly{position:fixed;z-index:9;font-size:2rem;pointer-events:none}.pop{animation:pop .4s}@keyframes pop{40%{transform:scale(1.07)}}
+</style>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wa = document.getElementById('wa'), rows = [...document.querySelectorAll('#list .item')];
+  const icons = ['🎉','🍛','🥘','🍢','🍲','🫓','🍮'];
+  // the rail: swipe the dishes, tap one to add it
+  const sec = document.createElement('section'); sec.innerHTML = '<h2>The Rail</h2><p style="text-align:center">Swipe, then tap a dish to add it.</p><div class="rail"></div>';
+  const rail = sec.querySelector('.rail');
+  rows.forEach((row, i) => {
+    const card = document.createElement('button'); card.className = 'dish';
+    card.innerHTML = `<i>${icons[i]}</i><b>${row.querySelector('b').textContent}</b><br>${row.querySelector('small').textContent}`;
+    card.onclick = () => { row.querySelector('button').click(); fly(card.querySelector('i'), icons[i]); };
+    rail.append(card);
+  });
+  document.getElementById('menu').before(sec);
+  const focus = () => { const mid = rail.getBoundingClientRect().left + rail.clientWidth / 2;
+    for (const c of rail.children) { const r = c.getBoundingClientRect(); c.classList.toggle('mid', Math.abs(r.left + r.width / 2 - mid) < r.width / 2); } };
+  rail.addEventListener('scroll', focus, { passive: true }); rail.children[1].scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo(0, 0); focus();
+  // moving in arcs: the dish flies to the order button
+  function fly(from, icon) {
+    if (calm || !from.animate) return;
+    const a = from.getBoundingClientRect(), b = wa.getBoundingClientRect(), dot = document.createElement('div');
+    dot.className = 'fly'; dot.textContent = icon; dot.style.left = a.left + 'px'; dot.style.top = a.top + 'px'; document.body.append(dot);
+    const x = b.left + b.width / 2 - a.left, y = b.top - a.top;
+    dot.animate([{ transform: 'none' }, { transform: `translate(${x / 2}px,${Math.min(y / 2, 0) - 120}px) scale(1.4)` }, { transform: `translate(${x}px,${y}px) scale(.4)` }], { duration: 700, easing: 'ease-in-out' })
+      .onfinish = () => { dot.remove(); wa.classList.remove('pop'); void wa.offsetWidth; wa.classList.add('pop'); };
+  }
+  rows.forEach((row, i) => row.querySelector('button').addEventListener('click', e => { if (e.isTrusted) fly(row.firstElementChild, icons[i]); }));
+  if (!calm && 'IntersectionObserver' in window) {
+    const see = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); see.unobserve(e.target); } }));
+    document.querySelectorAll('.item,.deal,h2').forEach(el => { el.classList.add('reveal'); see.observe(el); });
+  }
+})();
+</script>
 </body>
 </html>
