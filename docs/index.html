@@ -111,5 +111,106 @@ button:active,.btn:active{transform:scale(1.08,.86)!important}button,.btn{transi
   }
 })();
 </script>
+<style>
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+body{background:transparent}html{background:#160c08}
+.room{height:340px;perspective:800px;touch-action:pan-y;overflow:hidden;cursor:grab;position:relative}
+.floor{position:absolute;left:-50%;right:-50%;bottom:-90px;height:260px;transform:rotateX(75deg);background:repeating-conic-gradient(#3b2013 0 25%,#27140b 0 50%) 0 0/60px 60px}
+.ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.plate3d{position:absolute;width:120px;height:178px;left:-60px;top:-90px;border-radius:20px;background:linear-gradient(160deg,#7a1f16,#2b1a12);border:2px solid #ffd166;box-shadow:0 0 30px #f9731688;color:#fff;text-align:center;font:600 .85rem Poppins,sans-serif;backface-visibility:hidden}
+.plate3d i{display:block;font-size:4rem;font-style:normal;margin-top:10px}
+.book{perspective:1200px;height:230px;position:relative}
+.page{position:absolute;inset:0;background:#fff8ee;color:#2b1a12;border-radius:6px 18px 18px 6px;text-align:center;padding:24px;box-sizing:border-box;transform-origin:left center;transition:transform .9s cubic-bezier(.6,0,.3,1);backface-visibility:hidden;box-shadow:0 10px 30px #000a}
+.page i{font-size:4rem;font-style:normal;display:block}.page.turned{transform:rotateY(-130deg);opacity:0;transition:transform .9s,opacity .2s .6s}
+.shard{position:fixed;z-index:20;inset:0;pointer-events:none;background:linear-gradient(135deg,#fff9,#ffd16655,#fff2);backdrop-filter:blur(2px)}
+.ripple{position:fixed;z-index:19;width:20px;height:20px;margin:-10px;border:2px solid #ffd166;border-radius:50%;pointer-events:none}
+.spark{position:fixed;z-index:19;pointer-events:none;font-size:1.3rem}
+#torch{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;background:radial-gradient(circle at var(--x,50%) var(--y,45%),transparent 70px,#000e 170px)}
+.torchbtn{position:fixed;right:10px;top:10px;z-index:8;padding:8px 12px!important}
+h1 span{display:inline-block;transition:transform .2s;color:#ffd166}
+.item{transform-style:preserve-3d}
+</style>
+<canvas id="sky"></canvas><div id="torch"></div><button class="torchbtn" id="torchbtn">🔦</button>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = q => document.querySelector(q), rows = [...document.querySelectorAll('#list .item')];
+  const icons = ['🎉','🍛','🥘','🍢','🍲','🫓','🍮'];
+  const data = rows.map((r, i) => ({ name: r.querySelector('b').textContent, price: r.querySelector('small').textContent, icon: icons[i], add: () => r.querySelector('button').click() }));
+  const section = (title, note) => { const e = document.createElement('section'); e.innerHTML = `<h2>${title}</h2><p style="text-align:center">${note}</p>`; $('#menu').before(e); return e; };
+
+  // 3D room: drag to spin, tap a card to add
+  const room = document.createElement('div'); room.className = 'room'; room.innerHTML = '<div class="floor"></div><div class="ring"></div>';
+  section('3D Food Room', 'Drag to spin. Tap a dish to add it.').append(room);
+  const ring = room.querySelector('.ring'), step = 360 / data.length;
+  data.forEach((d, i) => { const c = document.createElement('button'); c.className = 'plate3d'; c.innerHTML = `<i>${d.icon}</i>${d.name}<br>${d.price}`;
+    c.style.transform = `rotateY(${i * step}deg) translateZ(190px)`; c.onclick = () => { if (moved < 8) { d.add(); burst(c, d.icon); } }; ring.append(c); });
+  let angle = 0, last = null, moved = 0;
+  room.onpointerdown = e => { last = e.clientX; moved = 0; };
+  addEventListener('pointermove', e => { if (last !== null) { angle += (e.clientX - last) * .5; moved += Math.abs(e.clientX - last); last = e.clientX; } });
+  addEventListener('pointerup', () => last = null); addEventListener('pointercancel', () => last = null);
+
+  // flip book menu
+  const book = document.createElement('div'); book.className = 'book';
+  section('Menu Book', 'Tap the page to turn it.').append(book);
+  const pages = data.map((d, i) => { const g = document.createElement('div'); g.className = 'page'; g.style.zIndex = data.length - i;
+    g.innerHTML = `<i>${d.icon}</i><b>${d.name}</b><p>${d.price}</p>`; book.append(g); return g; });
+  let turn = 0;
+  book.onclick = () => { if (turn < pages.length - 1) pages[turn++].classList.add('turned'); else { pages.forEach(g => g.classList.remove('turned')); turn = 0; } };
+
+  // flashlight mode
+  const torch = $('#torch');
+  $('#torchbtn').onclick = () => torch.style.display = torch.style.display === 'block' ? 'none' : 'block';
+  const aim = e => { torch.style.setProperty('--x', e.clientX + 'px'); torch.style.setProperty('--y', e.clientY + 'px'); };
+  addEventListener('pointerdown', aim); addEventListener('pointermove', aim);
+
+  function burst(el, icon) {
+    if (calm) return; const r = el.getBoundingClientRect();
+    for (let i = 0; i < 12; i++) { const d = document.createElement('div'); d.className = 'spark'; d.textContent = i % 2 ? '✨' : icon;
+      d.style.left = r.left + r.width / 2 + 'px'; d.style.top = r.top + r.height / 2 + 'px'; document.body.append(d);
+      const a = i * Math.PI / 6; d.animate([{ opacity: 1 }, { transform: `translate(${Math.cos(a) * 130}px,${Math.sin(a) * 130}px) rotate(360deg)`, opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => d.remove(); }
+  }
+  if (calm) return;
+
+  // glass shatter on "Order now"
+  $('header .btn').addEventListener('click', () => {
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) for (let t = 0; t < 2; t++) {
+      const d = document.createElement('div'); d.className = 'shard';
+      const a = [x * 25, y * 20], b = [a[0] + 25, a[1]], c = [a[0] + 25, a[1] + 20], e = [a[0], a[1] + 20];
+      d.style.clipPath = 'polygon(' + (t ? [a, b, c] : [a, c, e]).map(q => `${q[0]}% ${q[1]}%`).join() + ')';
+      document.body.append(d);
+      d.animate([{ opacity: 1 }, { opacity: 1, offset: .2 }, { transform: `translate(${(x - 1.5) * 80}px,${400 + Math.random() * 300}px) rotate(${Math.random() * 120 - 60}deg)`, opacity: 0 }], { duration: 1100, easing: 'ease-in' }).onfinish = () => d.remove();
+    }
+  });
+  // pond ripple + photo trail of food
+  addEventListener('pointerdown', e => { for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'ripple'; d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; document.body.append(d);
+    d.animate([{ opacity: 1 }, { transform: 'scale(9)', opacity: 0 }], { duration: 800, delay: i * 140, fill: 'backwards' }).onfinish = () => d.remove(); } });
+  let t0 = 0, n = 0;
+  addEventListener('touchmove', e => { if (Date.now() - t0 < 110) return; t0 = Date.now(); const q = e.touches[0], d = document.createElement('div'); d.className = 'spark';
+    d.textContent = icons[n++ % icons.length]; d.style.left = q.clientX + 'px'; d.style.top = q.clientY + 'px'; document.body.append(d);
+    d.animate([{ opacity: .9 }, { transform: 'translateY(50px) rotate(90deg) scale(.3)', opacity: 0 }], 700).onfinish = () => d.remove(); }, { passive: true });
+  // follow text: title letters lean toward the finger
+  const h1 = $('h1'); h1.style.background = 'none';
+  h1.innerHTML = h1.textContent.split(' ').map(w => [...w].map(c => `<span>${c}</span>`).join('')).join(' ');
+  addEventListener('pointermove', e => h1.querySelectorAll('span').forEach(l => { const r = l.getBoundingClientRect(), dx = e.clientX - r.x, dy = e.clientY - r.y, k = Math.max(0, 1 - Math.hypot(dx, dy) / 160);
+    l.style.transform = `translate(${dx * k * .25}px,${dy * k * .25}px) scale(${1 + k * .3})`; }));
+  // 3D tilt on menu cards
+  rows.forEach(r => { r.addEventListener('pointermove', e => { const b = r.getBoundingClientRect(); r.style.transform = `perspective(500px) rotateY(${((e.clientX - b.x) / b.width - .5) * 16}deg) rotateX(${(.5 - (e.clientY - b.y) / b.height) * 16}deg)`; });
+    r.addEventListener('pointerleave', () => r.style.transform = ''); });
+  // sunset scroll sky with rising embers, and auto-spin of the room
+  const cv = $('#sky'), g = cv.getContext('2d');
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; }; size(); addEventListener('resize', size);
+  const dots = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 2.5 + .8]);
+  (function frame() {
+    const k = Math.min(1, scrollY / Math.max(1, document.body.scrollHeight - innerHeight));
+    const sky = g.createLinearGradient(0, 0, 0, cv.height);
+    sky.addColorStop(0, `hsl(${20 + k * 240} 60% ${12 - k * 6}%)`); sky.addColorStop(1, `hsl(${18 - k * 30} 75% ${14 + 8 * Math.sin(k * Math.PI)}%)`);
+    g.fillStyle = sky; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#ffb347'; dots.forEach(d => { d[1] -= d[2] / 1800; if (d[1] < 0) d[1] = 1; g.globalAlpha = d[1]; g.beginPath(); g.arc(d[0] * cv.width, d[1] * cv.height, d[2], 0, 7); g.fill(); }); g.globalAlpha = 1;
+    if (last === null) angle += .25; ring.style.transform = `translateZ(-190px) rotateY(${angle}deg)`;
+    requestAnimationFrame(frame);
+  })();
+})();
+</script>
 </body>
 </html>
