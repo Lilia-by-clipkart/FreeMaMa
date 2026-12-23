@@ -1,0 +1,29 @@
+name = "mama-web"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "SITES"
+bucket_name = "mama-web-sites"
+
+[[kv_namespaces]]
+binding = "UPLOAD_LIMITS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+MAX_ZIP_BYTES = "5242880"
+MAX_FILES = "100"
+MAX_UNZIPPED_BYTES = "20971520"
+# Public details shown in the footer. Fill in real ones; empty values are hidden.
+BUSINESS_NAME = "MAMA WEB"
+BUSINESS_ADDRESS = "Mirpurkhas, Sindh, Pakistan"
+CONTACT_EMAIL = ""
+CONTACT_HANDLE = "@muhammadbilalbhaijan980"
+GRIEVANCE_OFFICER = "Muhammad Bilal"
+
+# 10 API requests per minute per IP (per Cloudflare location).
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
